@@ -2,73 +2,71 @@ import java.io.*;
 import java.util.*;
 
 public class Main {
-    static int n, m;
-    static int[][] board;
-    static boolean[][] visited;
-    static int[] dirY = {0, 1, 0, -1};
-    static int[] dirX = {1, 0, -1, 0};
+    public static int N, M;
+    public static int[][] board;
+    public static boolean[][] visited;
+    public static int[] dirY = new int[] {1, 0, -1, 0};
+    public static int[] dirX = new int[] {0, 1, 0, -1};
     
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         StringTokenizer st = new StringTokenizer(br.readLine());
         
-        n = Integer.parseInt(st.nextToken());
-        m = Integer.parseInt(st.nextToken());
+        N = Integer.parseInt(st.nextToken());
+        M = Integer.parseInt(st.nextToken());
+        board = new int[N][M];
+        visited = new boolean[N][M];
         
-        
-        board = new int[n][m];
-        visited = new boolean[n][m];
-        
-        for (int i = 0; i < n; ++i) {
+        for (int i = 0; i < N; i++) {
             st = new StringTokenizer(br.readLine());
             
-            for (int j = 0; j < m; ++j) {
+            for (int j = 0; j < M; j++) {
                 board[i][j] = Integer.parseInt(st.nextToken());
             }
         }
         
-        
-        int count = 0;
+        int resCnt = 0;
         int maxArea = 0;
-        for (int i = 0; i < n; ++i) {
-            for (int j = 0; j < m; ++j) {
+        for (int i = 0; i < N; i++) {
+            for (int j = 0; j < M; j++) {
                 if (board[i][j] == 1 && !visited[i][j]) {
-                    count++;
-                    maxArea = Math.max(maxArea, bfs(i, j));
+                    resCnt++;
+                    maxArea = Math.max(bfs(i, j), maxArea);
                 }
             }
         }
         
-        System.out.println(count);
-        System.out.println(maxArea);
-    }
-    
-    public static boolean inRange(int y, int x) {
-        return y >= 0 && y < n && x >= 0 && x < m;
+        System.out.println(resCnt);
+        System.out.print(maxArea);
     }
     
     public static int bfs(int y, int x) {
         Queue<int[]> queue = new LinkedList<>();
-        
-        queue.add(new int[] {y, x});
+        queue.add(new int[]{y, x});
         visited[y][x] = true;
-        int area = 1;
+        int cnt = 1;
         
         while (!queue.isEmpty()) {
-            int[] now = queue.poll();
+            int[] cur = queue.poll();
+            int cy = cur[0];
+            int cx = cur[1];
             
-            for (int d = 0; d < 4; ++d) {
-                int nextY = now[0] + dirY[d];
-                int nextX = now[1] + dirX[d];
+            for (int d = 0; d < 4; d++) {
+                int ny = cy + dirY[d];
+                int nx = cx + dirX[d];
                 
-                if (inRange(nextY, nextX) && board[nextY][nextX] == 1 && !visited[nextY][nextX]) {
-                    queue.add(new int[] {nextY, nextX});
-                    visited[nextY][nextX] = true;
-                    area++;
+                if (inRange(ny, nx) && board[ny][nx] == 1 && !visited[ny][nx]) {
+                    queue.add(new int[] {ny, nx});
+                    visited[ny][nx] = true;
+                    cnt++;
                 }
             }
         }
         
-        return area;
+        return cnt;
+    }
+    
+    public static boolean inRange(int y, int x) {
+        return y < N && y >= 0 && x < M && x >= 0;
     }
 }
